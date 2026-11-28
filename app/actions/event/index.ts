@@ -26,7 +26,7 @@ export {
   previewGuestInvitations,
   sendGuestInvitations,
 } from "./invites";
-export { sendBlast, sendSmsBlast, addEventUpdate, deleteEventUpdate } from "./blasts";
+export { sendBlast, retryBlast, sendSmsBlast, addEventUpdate, deleteEventUpdate } from "./blasts";
 export {
   createPoll,
   deletePoll,

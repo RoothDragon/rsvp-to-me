@@ -155,6 +155,7 @@
         "inProgress": "Dit verzoek wordt al verwerkt."
       },
       "EventActions": {
+        "messageRetryInvalid": "Deze nieuwe poging is verlopen of is al gebruikt.",
         "unauthorized": "Niet geautoriseerd",
         "forbidden": "Geen toegang",
         "eventNotFound": "Evenement niet gevonden",
@@ -691,6 +692,9 @@
         "settings": "Instellingen",
         "preview": "Voorbeeld",
         "failedSendMessageTryAgain": "Bericht versturen is mislukt. Probeer het opnieuw.",
+        "emailPartial": "Verzonden: {sent}. Opnieuw te proberen: {retryable}. Bezorging onbevestigd: {unknown}.",
+        "retryUnsentEmail": "Niet-verzonden e-mails opnieuw proberen",
+        "emailRetryUnavailable": "De nieuwe poging kon niet worden bevestigd. Controleer het activiteitenlogboek voordat je een nieuw bericht verstuurt.",
         "inviteGuests": "Gasten uitnodigen",
         "privateEventGuestsMustInvitedDirectly": "Dit is een privé-evenement. Gasten moeten rechtstreeks per e-mail of sms worden uitgenodigd.",
         "changeDisplayOptions": "Wijzig dit bij Weergaveopties →",

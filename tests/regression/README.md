@@ -1,5 +1,8 @@
 # Regression Tests
 
+`ses-message-guests-smtp.test.ts` covers the sender-inclusive SES cap, Bcc privacy and SMTP transaction outcomes.
+`ses-message-guests.test.ts` covers per-batch acceptance, locale grouping and single-use host retries after partial failure.
+
 `guest-email-signin.test.ts` covers the former silent no-send for new email
 addresses: guest-only account preparation, role preservation, validation,
 CAPTCHA/rate-limit ordering, and delivery failures. Component and E2E tests
