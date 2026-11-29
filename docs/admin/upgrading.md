@@ -77,6 +77,13 @@ guide](https://docs.github.com/en/actions/how-tos/administer/control-workflow-ex
 
 ---
 
+## November 2026 dependency maintenance
+
+Source installations should use `npm ci` with the updated lockfile. Next.js and
+its ESLint configuration move together to 16.4.6. Prisma stays on 7.10.1 with
+a scoped override for Effect 3.22.1, which fixes the advisory in the version
+pinned by `@prisma/config`. Recheck that override when upgrading Prisma.
+
 ## v1.5.0 release
 
 This release adds Dutch, German, and Spanish UI and notifications, the reviewed
