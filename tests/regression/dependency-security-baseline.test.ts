@@ -37,7 +37,9 @@ function atLeast(version: string, floor: string): boolean {
 
 describe("Dependency security baseline", () => {
   it.each([
-    ["next", "16.4.1"],
+    // November 2026: the production audit flagged Next.js and Prisma's pinned Effect.
+    ["next", "16.4.6"],
+    ["effect", "3.22.1"],
     ["source-map-js", "1.2.2"],
     ["axios", "1.20.0"],
     ["brace-expansion", "5.0.12"],
@@ -75,7 +77,7 @@ describe("Dependency security baseline", () => {
   it("keeps Next.js and eslint-config-next on the same exact patch", () => {
     const nextVersion = manifest.dependencies?.next ?? "";
     expect(nextVersion).toMatch(/^\d+\.\d+\.\d+$/);
-    expect(atLeast(nextVersion, "16.4.1")).toBe(true);
+    expect(atLeast(nextVersion, "16.4.6")).toBe(true);
     expect(manifest.devDependencies?.["eslint-config-next"]).toBe(nextVersion);
 
     for (const name of ["next", "eslint-config-next", "@next/env", "@next/eslint-plugin-next"]) {

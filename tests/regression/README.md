@@ -23,6 +23,10 @@ For every bug fix merged to main:
 
 October 2026 (`8a8fb7bf`) extends `dependency-security-baseline.test.ts` with updated security floors and package-group synchronization checks.
 
+The November 2026 production audit raised the Next.js floor to 16.4.6 and the
+Effect floor to 3.22.1. The same regression suite loads the real Prisma config
+to exercise the scoped Effect override.
+
 ## Index
 
 #749 (`01a15e47`) adds `issue-749-invitation-names.test.ts` for event-scoped invitation names, reviewed send validation, private preview boundaries, safe resends, and token/organizer RSVP name corrections.
