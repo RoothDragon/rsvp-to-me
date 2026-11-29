@@ -1,5 +1,15 @@
 {
   "Ui": {
+    "EventDescription": {
+      "label": "Beschreibung",
+      "help": "Einfaches HTML wird unterstützt: Absätze, Listen, Fettschrift, Kursivschrift, Überschriften, Trennlinien und Links. Bilder werden nicht unterstützt.",
+      "preview": "Vorschau",
+      "editText": "Text bearbeiten",
+      "expand": "Mehr anzeigen",
+      "collapse": "Weniger anzeigen",
+      "edit": "Beschreibung bearbeiten",
+      "empty": "Beschreibung hinzufügen"
+    },
     "Common": {
       "save": "Speichern",
       "cancel": "Abbrechen",
@@ -145,6 +155,7 @@
         "inProgress": "Diese Übermittlung wird bereits verarbeitet."
       },
       "EventActions": {
+        "messageRetryInvalid": "Dieser Wiederholungsversuch ist abgelaufen oder wurde bereits verwendet.",
         "unauthorized": "Nicht autorisiert",
         "forbidden": "Zugriff verweigert",
         "eventNotFound": "Veranstaltung nicht gefunden",
@@ -591,6 +602,7 @@
         "description": "Beschreibung",
         "addDescription": "Beschreibung hinzufügen…",
         "coverAlt": "Titelbild für {title}",
+        "openCover": "Vollständiges Titelbild für {title} öffnen (in einem neuen Tab)",
         "organizer": "Veranstaltet von {name}"
       },
       "DateEdit": {
@@ -680,6 +692,9 @@
         "settings": "Einstellungen",
         "preview": "Vorschau",
         "failedSendMessageTryAgain": "Nachricht konnte nicht gesendet werden. Versuche es erneut.",
+        "emailPartial": "Gesendet: {sent}. Für einen erneuten Versuch verfügbar: {retryable}. Zustellung unbestätigt: {unknown}.",
+        "retryUnsentEmail": "Nicht gesendete E-Mails erneut versuchen",
+        "emailRetryUnavailable": "Der erneute Versuch konnte nicht bestätigt werden. Prüfe das Aktivitätsprotokoll, bevor du eine neue Nachricht sendest.",
         "inviteGuests": "Gäste einladen",
         "privateEventGuestsMustInvitedDirectly": "Dies ist eine private Veranstaltung. Gäste müssen direkt per E-Mail oder SMS eingeladen werden.",
         "changeDisplayOptions": "Unter Anzeigeoptionen ändern →",
@@ -1598,7 +1613,11 @@
       "securityCheckFailed": "Sicherheitsprüfung fehlgeschlagen.",
       "somethingWentWrong": "Etwas ist schiefgelaufen.",
       "signInMetadataTitle": "Anmelden",
-      "registerMetadataTitle": "Konto erstellen"
+      "registerMetadataTitle": "Konto erstellen",
+      "continueWithEmail": "Mit E-Mail fortfahren",
+      "sendSignInLink": "Anmeldelink senden",
+      "secureEmailLinkSent": "Prüfe deine E-Mails auf einen sicheren Link zum Fortfahren.",
+      "secureSmsLinkSent": "Prüfe deine SMS auf einen sicheren Link zum Fortfahren."
     },
     "Home": {
       "rsvpToMe": "RSVP to Me",
@@ -1608,7 +1627,8 @@
       "hostedBy": "Veranstaltet von",
       "going": "dabei",
       "signInCreateAccountMessage": "<part0> Anmelden </part0> <part1> Konto erstellen </part1>",
-      "goingMessage": "{value0, plural, one {# dabei} other {# dabei}}"
+      "goingMessage": "{value0, plural, one {# dabei} other {# dabei}}",
+      "choosePublicEvent": "Wähle unten eine öffentliche Veranstaltung, um zu antworten."
     },
     "Preview": {
       "wineNight": "Weinabend ✨",

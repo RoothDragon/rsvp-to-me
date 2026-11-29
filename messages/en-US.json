@@ -1,5 +1,15 @@
 {
   "Ui": {
+    "EventDescription": {
+      "label": "Description",
+      "help": "Basic HTML is supported: paragraphs, lists, bold, italics, headings, horizontal rules, and links. Images are not supported.",
+      "preview": "Preview",
+      "editText": "Edit text",
+      "expand": "Show more",
+      "collapse": "Show less",
+      "edit": "Edit description",
+      "empty": "Add a description"
+    },
     "Common": {
       "save": "Save",
       "cancel": "Cancel",
@@ -145,6 +155,7 @@
         "inProgress": "This submission is already in progress."
       },
       "EventActions": {
+        "messageRetryInvalid": "This email retry has expired or has already been used.",
         "unauthorized": "Unauthorized",
         "forbidden": "Forbidden",
         "eventNotFound": "Event not found",
@@ -591,6 +602,7 @@
         "description": "Description",
         "addDescription": "Add a description…",
         "coverAlt": "{title} cover",
+        "openCover": "Open full cover image for {title} (opens in a new tab)",
         "organizer": "Hosted by {name}"
       },
       "DateEdit": {
@@ -680,6 +692,9 @@
         "settings": "Settings",
         "preview": "Preview",
         "failedSendMessageTryAgain": "Failed to send message. Try again.",
+        "emailPartial": "Sent: {sent}. Available to retry: {retryable}. Delivery unconfirmed: {unknown}.",
+        "retryUnsentEmail": "Retry unsent email",
+        "emailRetryUnavailable": "Couldn’t confirm the retry. Check the activity log before starting a new message.",
         "inviteGuests": "Invite Guests",
         "privateEventGuestsMustInvitedDirectly": "This is a private event. Guests must be invited directly via email or SMS.",
         "changeDisplayOptions": "Change in Display Options →",
@@ -1598,7 +1613,11 @@
       "securityCheckFailed": "Security check failed.",
       "somethingWentWrong": "Something went wrong.",
       "signInMetadataTitle": "Sign In",
-      "registerMetadataTitle": "Create Account"
+      "registerMetadataTitle": "Create Account",
+      "continueWithEmail": "Continue with email",
+      "sendSignInLink": "Send sign-in link",
+      "secureEmailLinkSent": "Check your email for a secure link to continue.",
+      "secureSmsLinkSent": "Check your texts for a secure link to continue."
     },
     "Home": {
       "rsvpToMe": "RSVP to Me",
@@ -1608,7 +1627,8 @@
       "hostedBy": "Hosted by",
       "going": "going",
       "signInCreateAccountMessage": "<part0> Sign in </part0> <part1> Create account </part1>",
-      "goingMessage": "{value0, plural, one {# going} other {# going}}"
+      "goingMessage": "{value0, plural, one {# going} other {# going}}",
+      "choosePublicEvent": "Choose a public event below to RSVP."
     },
     "Preview": {
       "wineNight": "Wine Night ✨",

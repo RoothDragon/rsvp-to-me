@@ -14,6 +14,14 @@ order: 10
 
 ## Signing In
 
+Anyone can use **Continue with email**, including guests who have not yet chosen
+an event or received an invitation. New email addresses receive a secure link
+and a guest account. Opening the link verifies the email and signs them in;
+guests then return to their selected event or the public event list. Existing
+hosts keep their host access. Becoming a guest does not grant host privileges
+or access to a private event, and host registration still follows its existing
+invitation/open-registration rules.
+
 RSVP to Me is **passwordless** — you sign in with a magic link instead of a password.
 
 1. On the Sign In page, enter your email address (or phone number, if texting is enabled).
@@ -62,3 +70,8 @@ Use the language button (a 文A icon with the current language code, such as EN)
 English is the default for missing translations. German is available as **Deutsch** and Spanish as **Español** in the language menu. Your language changes the interface and default system messages, including email and SMS, without translating event titles, descriptions, guest notes, or other content people write. Dates still use the event's timezone. Unknown email/SMS recipients receive English, while host-written messages and administrator template overrides stay as written. SMS reply commands remain `YES`, `NO`, and `MAYBE`.
 
 Signed-in guests can also change their profile photo from the profile page; hosting an event is not required. Choose a JPEG, PNG, GIF, or WebP image (up to 8 MB).
+**Verifying a contact change.**
+
+Use the verification link sent to your new email address or phone number to confirm a profile contact change. Each link works once and updates the contact details on RSVPs already linked to your account. Changing your phone number preserves your account email. If a link has expired or was already used, request a new contact-change link.
+
+When email verification is required for an event, guests must sign in as the linked RSVP owner to edit a response. Disabling the requirement restores the normal edit-link workflow for existing responses as well as new ones.

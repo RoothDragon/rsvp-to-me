@@ -161,6 +161,59 @@ type WorkerMailOpts = {
   text?: string;
 };
 
+/** Per-recipient delivery state used by host blasts and invitation logging. */
+export type EmailDeliveryResult = {
+  accepted: string[];
+  rejected: string[];
+  /** The provider did not tell us whether these destinations received the message. */
+  unknown: string[];
+};
+
+const emptyDeliveryResult = (): EmailDeliveryResult => ({
+  accepted: [],
+  rejected: [],
+  unknown: [],
+});
+
+function addressValues(value: unknown): string[] {
+  if (typeof value === "string") return [value];
+  if (!Array.isArray(value)) return [];
+  return value.flatMap((entry) => {
+    if (typeof entry === "string") return [entry];
+    if (
+      entry &&
+      typeof entry === "object" &&
+      "address" in entry &&
+      typeof entry.address === "string"
+    ) {
+      return [entry.address];
+    }
+    return [];
+  });
+}
+
+function classifyEmailOutcome(attempted: string[], details: unknown): EmailDeliveryResult {
+  const record = details && typeof details === "object" ? details : {};
+  const accepted = new Set(
+    addressValues("accepted" in record ? record.accepted : undefined).map((value) =>
+      value.toLowerCase()
+    )
+  );
+  const rejected = new Set(
+    addressValues("rejected" in record ? record.rejected : undefined).map((value) =>
+      value.toLowerCase()
+    )
+  );
+
+  return attempted.reduce<EmailDeliveryResult>((result, address) => {
+    const normalized = address.toLowerCase();
+    if (accepted.has(normalized)) result.accepted.push(address);
+    else if (rejected.has(normalized)) result.rejected.push(address);
+    else result.unknown.push(address);
+    return result;
+  }, emptyDeliveryResult());
+}
+
 async function resolveEmailConfig() {
   const configMap = await getSystemConfigMap();
 
@@ -226,11 +279,14 @@ function getSmtpTransport(smtpConfig: {
   });
 }
 
+type ProviderSendState = "accepted" | "failed" | "unknown";
+
 async function sendViaWorker(
   opts: WorkerMailOpts,
-  workerConfig: { url?: string; secret?: string }
-): Promise<boolean> {
-  if (!workerConfig.url || !isSafeWorkerUrl(workerConfig.url)) return false;
+  workerConfig: { url?: string; secret?: string },
+  tracked = false
+): Promise<ProviderSendState> {
+  if (!workerConfig.url || !isSafeWorkerUrl(workerConfig.url)) return "failed";
   try {
     const res = await fetch(`${workerConfig.url}/send`, {
       method: "POST",
@@ -241,27 +297,35 @@ async function sendViaWorker(
       body: JSON.stringify(opts),
     });
     if (!res.ok) {
-      console.error("[email:worker] send failed:", res.status, await res.text());
-      return false;
+      if (tracked) {
+        console.error("[email:worker] tracked send failed:", res.status);
+        if (res.status >= 500 || res.status === 408) return "unknown";
+      } else {
+        console.error("[email:worker] send failed:", res.status, await res.text());
+      }
+      return "failed";
     }
-    return true;
+    return "accepted";
   } catch (err) {
-    console.error("[email:worker] fetch error:", err);
-    return false;
+    // A connection error may happen after the provider accepted the message.
+    // Do not fall back to another transport or retry an unknown outcome.
+    console.error("[email:worker] fetch error", tracked ? "(tracked send)" : err);
+    return "unknown";
   }
 }
 
 async function sendViaRestApi(
   opts: WorkerMailOpts,
-  cloudflareApi: { accountId?: string; apiToken?: string }
-): Promise<boolean> {
+  cloudflareApi: { accountId?: string; apiToken?: string },
+  tracked = false
+): Promise<ProviderSendState> {
   if (!cloudflareApi.accountId || !cloudflareApi.apiToken) {
     console.error("[email:rest-api] accountId or apiToken is missing");
-    return false;
+    return "failed";
   }
   try {
     const url = `https://api.cloudflare.com/client/v4/accounts/${cloudflareApi.accountId}/email/sending/send`;
-    if (!isSafeWorkerUrl(url)) return false;
+    if (!isSafeWorkerUrl(url)) return "failed";
     const res = await fetch(url, {
       method: "POST",
       headers: {
@@ -279,81 +343,77 @@ async function sendViaRestApi(
       }),
     });
     if (!res.ok) {
-      console.error("[email:rest-api] send failed:", res.status, await res.text());
-      return false;
+      if (tracked) {
+        console.error("[email:rest-api] tracked send failed:", res.status);
+        if (res.status >= 500 || res.status === 408) return "unknown";
+      } else {
+        console.error("[email:rest-api] send failed:", res.status, await res.text());
+      }
+      return "failed";
     }
-    return true;
+    return "accepted";
   } catch (err) {
-    console.error("[email:rest-api] fetch error:", err);
-    return false;
+    console.error("[email:rest-api] fetch error", tracked ? "(tracked send)" : err);
+    return "unknown";
   }
 }
 
-async function send(opts: MailOpts) {
-  const config = await resolveEmailConfig();
-  const resolvedTo = opts.to === "FROM" ? config.from : opts.to;
-
-  if (config.provider === "cloudflare" && config.cloudflare.url) {
-    const success = await sendViaWorker(
-      {
-        from: config.from,
-        to: resolvedTo,
-        bcc: opts.bcc,
-        replyTo: opts.replyTo,
-        subject: opts.subject,
-        html: opts.html,
-        text: opts.text,
-      },
-      config.cloudflare
-    );
-    if (success) return;
+function smtpFailure(recipients: string[], error: unknown): EmailDeliveryResult {
+  // A negative final SMTP reply rejects the transaction. A connection loss
+  // after DATA can leave delivery uncertain even if RCPT TO succeeded.
+  if (error && typeof error === "object") {
+    if (
+      "responseCode" in error &&
+      typeof error.responseCode === "number" &&
+      error.responseCode >= 400 &&
+      error.responseCode < 600
+    ) {
+      return { accepted: [], rejected: recipients, unknown: [] };
+    }
+    if ("rejected" in error) return classifyEmailOutcome(recipients, { rejected: error.rejected });
   }
+  return { accepted: [], rejected: [], unknown: recipients };
+}
 
-  if (
+async function send(opts: MailOpts, guests: string[]): Promise<EmailDeliveryResult>;
+async function send(opts: MailOpts): Promise<unknown>;
+async function send(opts: MailOpts, guests?: string[]) {
+  const config = await resolveEmailConfig();
+  const mail = { ...opts, from: config.from, to: opts.to === "FROM" ? config.from : opts.to };
+  let state: ProviderSendState | undefined;
+  if (config.provider === "cloudflare" && config.cloudflare.url) {
+    state = await sendViaWorker(mail, config.cloudflare, Boolean(guests));
+  } else if (
     config.provider === "cloudflare_api" &&
     config.cloudflare.accountId &&
     config.cloudflare.apiToken
   ) {
-    const success = await sendViaRestApi(
-      {
-        from: config.from,
-        to: resolvedTo,
-        bcc: opts.bcc,
-        replyTo: opts.replyTo,
-        subject: opts.subject,
-        html: opts.html,
-        text: opts.text,
-      },
-      config.cloudflare
-    );
-    if (success) return;
+    state = await sendViaRestApi(mail, config.cloudflare, Boolean(guests));
   }
+  if (state === "accepted") {
+    if (guests) return { accepted: guests, rejected: [], unknown: [] };
+    return;
+  }
+  if (guests && state === "unknown") return { accepted: [], rejected: [], unknown: guests };
 
   const transport = getSmtpTransport(config.smtp);
   if (!transport) {
-    // Console fallback when no transport is configured. The rendered HTML can
-    // contain live credentials (magic-link tokens, per-RSVP editTokens), so
-    // only dump the full payload in development. In production a mis-config
-    // must not write sign-in links or recipient addresses into the logs — log
-    // just enough to signal that delivery was skipped.
-    if (process.env.NODE_ENV === "production") {
+    if (process.env.NODE_ENV === "production" || guests) {
       console.warn(
         "[email:dev] No email transport configured — message not sent. Configure SMTP or a Cloudflare provider."
       );
     } else {
-      console.log("[email:dev]", { to: resolvedTo, subject: opts.subject, html: opts.html });
+      console.log("[email:dev]", { to: mail.to, subject: opts.subject, html: opts.html });
     }
+    if (guests) return { accepted: [], rejected: guests, unknown: [] };
     return;
   }
-  return transport.sendMail({
-    from: config.from,
-    to: resolvedTo,
-    bcc: opts.bcc,
-    subject: opts.subject,
-    html: opts.html,
-    text: opts.text,
-    replyTo: opts.replyTo,
-  });
+  if (!guests) return transport.sendMail(mail);
+  try {
+    return classifyEmailOutcome(guests, await transport.sendMail(mail));
+  } catch (error) {
+    return smtpFailure(guests, error);
+  }
 }
 
 /**
@@ -549,19 +609,31 @@ export async function sendApprovalEmail(
   return send({ to, subject, html, text, replyTo: opts.replyTo });
 }
 
+/** Amazon SES accepts at most 50 total recipients, including the To address. */
+export const MAX_BLAST_BCC_RECIPIENTS = 49;
+
+type BlastEmailOptions = {
+  locale: Locale;
+  eventTitle: string;
+  eventSlug: string;
+  message: string;
+  hostName: string;
+  replyTo?: string;
+  theme?: EmailThemeInput | null;
+};
+
 export async function sendBlastEmail(
   to: string[],
-  opts: {
-    locale: Locale;
-    eventTitle: string;
-    eventSlug: string;
-    message: string;
-    hostName: string;
-    replyTo?: string;
-    theme?: EmailThemeInput | null;
+  opts: BlastEmailOptions,
+  tracked: true
+): Promise<EmailDeliveryResult>;
+export async function sendBlastEmail(to: string[], opts: BlastEmailOptions): Promise<unknown>;
+export async function sendBlastEmail(to: string[], opts: BlastEmailOptions, tracked = false) {
+  if (!to.length) return emptyDeliveryResult();
+  if (!(await isChannelEnabled("email"))) {
+    if (tracked) return { accepted: [], rejected: to, unknown: [] };
+    return;
   }
-) {
-  if (!(await isChannelEnabled("email"))) return;
   const eventUrl = `${APP_URL}/e/${opts.eventSlug}`;
   const { subject, toggles } = await templateCopy(
     "blast",
@@ -582,7 +654,18 @@ export async function sendBlastEmail(
     }),
     opts.locale
   );
-  return send({ to: "FROM", bcc: to, subject, html, text, replyTo: opts.replyTo });
+
+  const mail = { to: "FROM", subject, html, text, replyTo: opts.replyTo };
+  if (!tracked) return send({ ...mail, bcc: to });
+  const result = emptyDeliveryResult();
+  for (let offset = 0; offset < to.length; offset += MAX_BLAST_BCC_RECIPIENTS) {
+    const batch = to.slice(offset, offset + MAX_BLAST_BCC_RECIPIENTS);
+    const outcome = await send({ ...mail, bcc: batch }, batch);
+    result.accepted.push(...outcome.accepted);
+    result.rejected.push(...outcome.rejected);
+    result.unknown.push(...outcome.unknown);
+  }
+  return result;
 }
 
 export async function sendRsvpConfirmationEmail(

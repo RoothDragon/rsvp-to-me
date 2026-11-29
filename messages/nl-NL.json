@@ -1,5 +1,15 @@
 {
   "Ui": {
+    "EventDescription": {
+      "label": "Beschrijving",
+      "help": "Eenvoudige HTML wordt ondersteund: alinea’s, lijsten, vet, cursief, koppen, horizontale lijnen en links. Afbeeldingen worden niet ondersteund.",
+      "preview": "Voorbeeld",
+      "editText": "Tekst bewerken",
+      "expand": "Meer tonen",
+      "collapse": "Minder tonen",
+      "edit": "Beschrijving bewerken",
+      "empty": "Een beschrijving toevoegen"
+    },
     "Common": {
       "save": "Opslaan",
       "cancel": "Annuleren",
@@ -145,6 +155,7 @@
         "inProgress": "Dit verzoek wordt al verwerkt."
       },
       "EventActions": {
+        "messageRetryInvalid": "Deze nieuwe poging is verlopen of is al gebruikt.",
         "unauthorized": "Niet geautoriseerd",
         "forbidden": "Geen toegang",
         "eventNotFound": "Evenement niet gevonden",
@@ -591,6 +602,7 @@
         "description": "Beschrijving",
         "addDescription": "Voeg een beschrijving toe…",
         "coverAlt": "Omslag van {title}",
+        "openCover": "Volledige omslagafbeelding van {title} openen (in een nieuw tabblad)",
         "organizer": "Georganiseerd door {name}"
       },
       "DateEdit": {
@@ -680,6 +692,9 @@
         "settings": "Instellingen",
         "preview": "Voorbeeld",
         "failedSendMessageTryAgain": "Bericht versturen is mislukt. Probeer het opnieuw.",
+        "emailPartial": "Verzonden: {sent}. Opnieuw te proberen: {retryable}. Bezorging onbevestigd: {unknown}.",
+        "retryUnsentEmail": "Niet-verzonden e-mails opnieuw proberen",
+        "emailRetryUnavailable": "De nieuwe poging kon niet worden bevestigd. Controleer het activiteitenlogboek voordat je een nieuw bericht verstuurt.",
         "inviteGuests": "Gasten uitnodigen",
         "privateEventGuestsMustInvitedDirectly": "Dit is een privé-evenement. Gasten moeten rechtstreeks per e-mail of sms worden uitgenodigd.",
         "changeDisplayOptions": "Wijzig dit bij Weergaveopties →",
@@ -1598,7 +1613,11 @@
       "securityCheckFailed": "De beveiligingscontrole is mislukt.",
       "somethingWentWrong": "Er is iets misgegaan.",
       "signInMetadataTitle": "Inloggen",
-      "registerMetadataTitle": "Account aanmaken"
+      "registerMetadataTitle": "Account aanmaken",
+      "continueWithEmail": "Doorgaan met e-mail",
+      "sendSignInLink": "Inloglink versturen",
+      "secureEmailLinkSent": "Controleer je e-mail voor een veilige link om door te gaan.",
+      "secureSmsLinkSent": "Controleer je sms-berichten voor een veilige link om door te gaan."
     },
     "Home": {
       "rsvpToMe": "RSVP to Me",
@@ -1608,7 +1627,8 @@
       "hostedBy": "Georganiseerd door",
       "going": "gaan",
       "signInCreateAccountMessage": "<part0>Inloggen</part0> <part1>Account aanmaken</part1>",
-      "goingMessage": "{value0, plural, one {# gast gaat} other {# gasten gaan}}"
+      "goingMessage": "{value0, plural, one {# gast gaat} other {# gasten gaan}}",
+      "choosePublicEvent": "Kies hieronder een openbaar evenement om te reageren."
     },
     "Preview": {
       "wineNight": "Wijnavond ✨",

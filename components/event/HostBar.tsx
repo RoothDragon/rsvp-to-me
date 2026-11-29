@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import React, { useEffect, useReducer, useState } from "react";
 import { Mail, MessageSquare, Settings, Eye, Globe, Link2, Lock, Check } from "lucide-react";
 import type { ResolvedTheme } from "@/lib/theme";
-import { sendBlast, sendSmsBlast, saveEventSettings } from "@/app/actions/event";
+import { retryBlast, sendBlast, sendSmsBlast, saveEventSettings } from "@/app/actions/event";
 import Image from "next/image";
 import QRCode from "qrcode";
 import { useCaptcha } from "@/components/ui/CaptchaProvider";
@@ -76,6 +76,7 @@ export function HostBar({
   const [isSending, setIsSending] = useState(false);
   const [blastResult, setBlastResult] = useState<string | null>(null);
   const [blastSucceeded, setBlastSucceeded] = useState(false);
+  const [emailRetryToken, setEmailRetryToken] = useState<string>();
   const [sendEmail, setSendEmail] = useState(true);
   const [sendSms, setSendSms] = useState(false);
   const [recipientFilters, setRecipientFilters] = useState<
@@ -163,6 +164,40 @@ export function HostBar({
     }
   };
 
+  const describeEmailResult = (result: Awaited<ReturnType<typeof sendBlast>>) => {
+    setEmailRetryToken(result.retryToken);
+    if (result.retryable || result.unknown) {
+      const counts = translate("emailPartial", {
+        sent: result.sent,
+        retryable: result.retryable,
+        unknown: result.unknown,
+      });
+      return result.retryable && !result.retryToken
+        ? `${counts} ${translate("emailRetryUnavailable")}`
+        : counts;
+    }
+    return result.sent === 0
+      ? translate("noGuestsEmailAddressesFound")
+      : translate("emailSent", { count: result.sent });
+  };
+
+  const handleRetryEmail = async () => {
+    if (!emailRetryToken || isSending) return;
+    setIsSending(true);
+    try {
+      const result = await runWithCaptcha("message_send", (token) =>
+        retryBlast(eventId, emailRetryToken, token)
+      );
+      setBlastResult(describeEmailResult(result));
+      setBlastSucceeded(result.sent > 0 && !result.retryable && !result.unknown);
+    } catch {
+      setBlastSucceeded(false);
+      setBlastResult(translate("emailRetryUnavailable"));
+    } finally {
+      setIsSending(false);
+    }
+  };
+
   const handleSendMessage = async () => {
     if (
       !messageText.trim() ||
@@ -176,6 +211,7 @@ export function HostBar({
     setBlastResult(null);
 
     let emailStatus = "";
+    let emailPartial = false;
     let smsStatus = "";
     let successCount = 0;
     let hasRecipients = false;
@@ -188,10 +224,8 @@ export function HostBar({
         if (r.success) {
           successCount++;
           hasRecipients ||= r.sent > 0;
-          emailStatus =
-            r.sent === 0
-              ? translate("noGuestsEmailAddressesFound")
-              : translate("emailSent", { count: r.sent });
+          emailPartial = Boolean(r.retryable || r.unknown);
+          emailStatus = describeEmailResult(r);
         }
       }
       if (sendSms) {
@@ -210,14 +244,19 @@ export function HostBar({
 
       if (successCount > 0) {
         const parts = [emailStatus, smsStatus].filter(Boolean);
-        setBlastSucceeded(hasRecipients);
+        setBlastSucceeded(hasRecipients && !emailPartial);
         setBlastResult(parts.join(" "));
         setMessageText("");
       } else {
         setBlastResult(translate("failedSendMessageTryAgain"));
       }
     } catch (err: unknown) {
-      setBlastResult(err instanceof Error ? err.message : translate("failedSendMessageTryAgain"));
+      setBlastResult(
+        [emailStatus, err instanceof Error ? err.message : translate("failedSendMessageTryAgain")]
+          .filter(Boolean)
+          .join(" ")
+      );
+      if (emailStatus) setMessageText("");
     } finally {
       setIsSending(false);
     }
@@ -537,7 +576,7 @@ export function HostBar({
         <SlideUp
           onClose={() => {
             setActivePanel(null);
-            setBlastResult(null);
+            if (!emailRetryToken) setBlastResult(null);
           }}
           title={translate("messageGuests")}
         >
@@ -591,6 +630,11 @@ export function HostBar({
               )}
 
               {/* Channel selection */}
+              {emailRetryToken && (
+                <button type="button" disabled={isSending} onClick={handleRetryEmail}>
+                  {translate("retryUnsentEmail")}
+                </button>
+              )}
               {(channelConfig.email || channelConfig.sms) && (
                 <div style={{ marginBottom: "16px" }}>
                   <div

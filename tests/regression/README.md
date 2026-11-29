@@ -1,5 +1,17 @@
 # Regression Tests
 
+`ses-message-guests-smtp.test.ts` covers the sender-inclusive SES cap, Bcc privacy and SMTP transaction outcomes.
+`ses-message-guests.test.ts` covers per-batch acceptance, locale grouping and single-use host retries after partial failure.
+
+`guest-email-signin.test.ts` covers the former silent no-send for new email
+addresses: guest-only account preparation, role preservation, validation,
+CAPTCHA/rate-limit ordering, and delivery failures. Component and E2E tests
+exercise verification, the public guest landing page, and event return paths.
+
+| Case                              | Coverage                                                                                                                                                                                                                                                                                              |
+| --------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `rsvp-owner-verification.test.ts` | Invitation owner recovery uses current contacts, supports unlinked and phone-only invitees, preserves the response/status, and rejects ineligible or mismatched ownership. Route and UI behavior are also covered by `RsvpPageVerification.test.tsx` and `RsvpOwnerGate.test.tsx` in component tests. |
+
 Tests that reproduce specific bugs found in production or staging. Each file corresponds to a specific bug fix.
 
 ## Convention
@@ -14,6 +26,10 @@ For every bug fix merged to main:
 
 October 2026 (`8a8fb7bf`) extends `dependency-security-baseline.test.ts` with updated security floors and package-group synchronization checks.
 
+The November 2026 production audit raised the Next.js floor to 16.4.6 and the
+Effect floor to 3.22.1. The same regression suite loads the real Prisma config
+to exercise the scoped Effect override.
+
 ## Index
 
 #749 (`01a15e47`) adds `issue-749-invitation-names.test.ts` for event-scoped invitation names, reviewed send validation, private preview boundaries, safe resends, and token/organizer RSVP name corrections.
@@ -22,6 +38,11 @@ October 2026 (`8a8fb7bf`) extends `dependency-security-baseline.test.ts` with up
 
 | File                                                 | Bug description                                                                                                                                                                                                                                     | Fixed in                       |
 | ---------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------ |
+| `event-description-preview.test.ts`                  | Collapsed descriptions lost HTML formatting and truncated too early                                                                                                                                                                                 | 01a18e04                       |
+| `event-cover-link.test.tsx`                          | Cropped cover images could not open the full upload                                                                                                                                                                                                 | 01a18e04                       |
+| `event-description-html.test.ts`                     | Unsafe HTML and markup leaking into calendar/social text                                                                                                                                                                                            | 01a18e04                       |
+| `event-description-ui.test.tsx`                      | Vertical-only editing and unbounded descriptions on event pages                                                                                                                                                                                     | 01a18e04                       |
+| `event-description-save.test.ts`                     | HTML sanitization and description limits missing from inline writes                                                                                                                                                                                 | 01a18e04                       |
 | `language-selector-focus.test.tsx`                   | Closed language menus stole focus on Escape, including from the other selector on profile pages                                                                                                                                                     | 01a150ee                       |
 | `issue-712-invite-details-token.test.ts`             | Invitation details links dropped recipient RSVP tokens in rendered HTML and plain text                                                                                                                                                              | #712                           |
 | `issue-606-docs-images.test.tsx`                     | Repository-relative screenshot URLs did not resolve to local assets in the in-app guides                                                                                                                                                            | #606                           |
@@ -96,3 +117,12 @@ October 2026 (`8a8fb7bf`) extends `dependency-security-baseline.test.ts` with up
 | `preflight-worker-typecheck.test.ts`                 | Local preflight skipped CI's standalone email-worker type-check, so worker type errors passed the local CI-parity gate                                                                                                                              | de78391d                       |
 
 vatar-upload-permissions.test.ts ( 1a1c421) covers guest avatar uploads, anonymous rejection, event-upload role restrictions, CAPTCHA, and image validation.
+`contact-change-atomicity.test.ts` (`01a18e04`): single-use contact-change claims, transactional failure/retry, token-type validation, and phone-change session email.
+
+`session-identity-binding.test.ts` (`01a18e04`): reject backing database/cache sessions with a different user or session id from the sealed cookie.
+
+`preflight-loopback-services.test.ts` (`01a18e04`): capture service startup arguments and require loopback-only PostgreSQL/Redis exposure on shared validation hosts.
+
+`contact-change-db-target.test.ts` (`01a18e04`): reject remote, default-development, wrong-database, and unmarked targets before integration schema setup.
+
+`offline-font-assets.test.ts` and the expanded `roboto-font-build.test.ts` (`01a18e04`): isolated production builds previously failed on thirteen Google Fonts downloads. Verify all licensed local assets and build every theme/UI font with no Google responses, preserving CSS variables and preload behavior.

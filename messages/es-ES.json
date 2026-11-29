@@ -1,5 +1,15 @@
 {
   "Ui": {
+    "EventDescription": {
+      "label": "Descripción",
+      "help": "Se admite HTML básico: párrafos, listas, negrita, cursiva, encabezados, líneas horizontales y enlaces. No se admiten imágenes.",
+      "preview": "Vista previa",
+      "editText": "Editar texto",
+      "expand": "Mostrar más",
+      "collapse": "Mostrar menos",
+      "edit": "Editar descripción",
+      "empty": "Añadir una descripción"
+    },
     "Common": {
       "save": "Guardar",
       "cancel": "Cancelar",
@@ -145,6 +155,7 @@
         "inProgress": "Este envío ya está en curso."
       },
       "EventActions": {
+        "messageRetryInvalid": "Este reintento ha caducado o ya se ha utilizado.",
         "unauthorized": "Sin autorización",
         "forbidden": "Acceso denegado",
         "eventNotFound": "No se ha encontrado el evento",
@@ -591,6 +602,7 @@
         "description": "Descripción",
         "addDescription": "Añade una descripción…",
         "coverAlt": "Portada de {title}",
+        "openCover": "Abrir imagen de portada completa de {title} (en una pestaña nueva)",
         "organizer": "Organizado por {name}"
       },
       "DateEdit": {
@@ -680,6 +692,9 @@
         "settings": "Configuración",
         "preview": "Vista previa",
         "failedSendMessageTryAgain": "No se ha podido enviar el mensaje. Inténtalo de nuevo.",
+        "emailPartial": "Enviados: {sent}. Disponibles para reintentar: {retryable}. Entrega sin confirmar: {unknown}.",
+        "retryUnsentEmail": "Reintentar los correos no enviados",
+        "emailRetryUnavailable": "No se pudo confirmar el reintento. Consulta el registro de actividad antes de enviar un mensaje nuevo.",
         "inviteGuests": "Invitar a personas",
         "privateEventGuestsMustInvitedDirectly": "Este es un evento privado. Hay que invitar a las personas directamente por correo electrónico o SMS.",
         "changeDisplayOptions": "Cambiar en Opciones de visualización →",
@@ -1598,7 +1613,11 @@
       "securityCheckFailed": "La comprobación de seguridad ha fallado.",
       "somethingWentWrong": "Algo ha salido mal.",
       "signInMetadataTitle": "Iniciar sesión",
-      "registerMetadataTitle": "Crear cuenta"
+      "registerMetadataTitle": "Crear cuenta",
+      "continueWithEmail": "Continuar con el correo electrónico",
+      "sendSignInLink": "Enviar enlace de acceso",
+      "secureEmailLinkSent": "Revisa tu correo para encontrar un enlace seguro y continuar.",
+      "secureSmsLinkSent": "Revisa tus mensajes de texto para encontrar un enlace seguro y continuar."
     },
     "Home": {
       "rsvpToMe": "RSVP to Me",
@@ -1608,7 +1627,8 @@
       "hostedBy": "Organizado por",
       "going": "asistirán",
       "signInCreateAccountMessage": "<part0> Iniciar sesión </part0> <part1> Crear cuenta </part1>",
-      "goingMessage": "{value0, plural, one {# asistente} other {# asistentes}}"
+      "goingMessage": "{value0, plural, one {# asistente} other {# asistentes}}",
+      "choosePublicEvent": "Elige un evento público a continuación para confirmar tu asistencia."
     },
     "Preview": {
       "wineNight": "Noche de vino ✨",
