@@ -116,6 +116,7 @@ to exercise the scoped Effect override.
 | `guest-list-stale-resend.test.tsx`                   | Guest-list Resend used unreviewed `inviteGuest`, so a stale card resent silently after a reply, rename, or conflict; then a "responded" refusal advised a refresh that could not clear it                                                           | 8be23944 / de78391d            |
 | `preflight-worker-typecheck.test.ts`                 | Local preflight skipped CI's standalone email-worker type-check, so worker type errors passed the local CI-parity gate                                                                                                                              | de78391d                       |
 
+vatar-upload-permissions.test.ts ( 1a1c421) covers guest avatar uploads, anonymous rejection, event-upload role restrictions, CAPTCHA, and image validation.
 `contact-change-atomicity.test.ts` (`01a18e04`): single-use contact-change claims, transactional failure/retry, token-type validation, and phone-change session email.
 
 `session-identity-binding.test.ts` (`01a18e04`): reject backing database/cache sessions with a different user or session id from the sealed cookie.

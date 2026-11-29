@@ -69,6 +69,7 @@ Use the language button (a 文A icon with the current language code, such as EN)
 
 English is the default for missing translations. German is available as **Deutsch** and Spanish as **Español** in the language menu. Your language changes the interface and default system messages, including email and SMS, without translating event titles, descriptions, guest notes, or other content people write. Dates still use the event's timezone. Unknown email/SMS recipients receive English, while host-written messages and administrator template overrides stay as written. SMS reply commands remain `YES`, `NO`, and `MAYBE`.
 
+Signed-in guests can also change their profile photo from the profile page; hosting an event is not required. Choose a JPEG, PNG, GIF, or WebP image (up to 8 MB).
 **Verifying a contact change.**
 
 Use the verification link sent to your new email address or phone number to confirm a profile contact change. Each link works once and updates the contact details on RSVPs already linked to your account. Changing your phone number preserves your account email. If a link has expired or was already used, request a new contact-change link.
