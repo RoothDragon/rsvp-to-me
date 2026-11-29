@@ -155,6 +155,7 @@
         "inProgress": "This submission is already in progress."
       },
       "EventActions": {
+        "messageRetryInvalid": "This email retry has expired or has already been used.",
         "unauthorized": "Unauthorized",
         "forbidden": "Forbidden",
         "eventNotFound": "Event not found",
@@ -691,6 +692,9 @@
         "settings": "Settings",
         "preview": "Preview",
         "failedSendMessageTryAgain": "Failed to send message. Try again.",
+        "emailPartial": "Sent: {sent}. Available to retry: {retryable}. Delivery unconfirmed: {unknown}.",
+        "retryUnsentEmail": "Retry unsent email",
+        "emailRetryUnavailable": "Couldn’t confirm the retry. Check the activity log before starting a new message.",
         "inviteGuests": "Invite Guests",
         "privateEventGuestsMustInvitedDirectly": "This is a private event. Guests must be invited directly via email or SMS.",
         "changeDisplayOptions": "Change in Display Options →",

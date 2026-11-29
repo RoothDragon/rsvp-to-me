@@ -26,6 +26,12 @@ Send a message to your guests at any time from the event's host controls:
 - **Delivery channels:** send by **Email**, **SMS**, or both (only the channels enabled on your site appear).
 - **Log:** every blast is recorded in the event's [activity log](#activity-log).
 
+Guests receive email in Bcc, so they cannot see each other's addresses. Large groups are sent in
+batches. Each guest receives the template in their selected language with your message as written.
+If only part of a send succeeds, use the retry option for that send. Starting a new message with
+the same filters can reach guests who already received the first one. The retry is available for
+15 minutes. Guests whose delivery is unconfirmed are excluded to avoid duplicate emails.
+
 When the site administrator enables bot protection, sending a blast, publishing an event update, or
 sending a test email requires an interaction-only security check. This also applies to hosts and
 co-hosts so a compromised or abusive organizer account cannot be used to spam guests.

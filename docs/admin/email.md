@@ -227,6 +227,10 @@ Gmail requires using an **App Password** instead of your main Google password.
 
 ### Amazon SES Setup
 
+Message Guests reserves one of the 50 SES envelope recipients for the configured sender in To.
+Each transaction carries up to 49 guest addresses in Bcc. Guest counts exclude the sender.
+Each language group starts its own batch, so a multilingual send may use more transactions.
+
 1. **Verify your Identity:**
    - Open the AWS Console and go to **Amazon SES**.
    - Click **Verified identities** > **Create identity**. Choose "Email address" or "Domain" and complete the verification steps.

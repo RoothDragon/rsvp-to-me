@@ -178,7 +178,12 @@ vi.mock("@/lib/session", () => ({ getSession: mockGetSession }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("@/lib/email", () => ({
   sendRsvpConfirmationEmail: vi.fn().mockResolvedValue(undefined),
-  sendBlastEmail: vi.fn().mockResolvedValue(undefined),
+  MAX_BLAST_BCC_RECIPIENTS: 49,
+  sendBlastEmail: vi.fn(async (addresses: string[]) => ({
+    accepted: addresses,
+    rejected: [],
+    unknown: [],
+  })),
   sendEventInviteEmail: vi.fn().mockResolvedValue(undefined),
   sendApprovalEmail: mockSendApprovalEmail,
   sendHostRsvpAlertEmail: vi.fn().mockResolvedValue(undefined),
@@ -1180,13 +1185,25 @@ describe("sendBlast", () => {
 
   it("returns the count of emails sent", async () => {
     const result = await sendBlast(EVENT_ID, "Party tonight!", ["ALL"]);
-    expect(result).toEqual({ success: true, sent: 2 });
+    expect(result).toEqual({
+      success: true,
+      sent: 2,
+      retryable: 0,
+      unknown: 0,
+      retryToken: undefined,
+    });
   });
 
   it("returns sent: 0 when no guests have email addresses", async () => {
     mockRsvpFindMany.mockResolvedValue([]);
     const result = await sendBlast(EVENT_ID, "Party!", ["ALL"]);
-    expect(result).toEqual({ success: true, sent: 0 });
+    expect(result).toEqual({
+      success: true,
+      sent: 0,
+      retryable: 0,
+      unknown: 0,
+      retryToken: undefined,
+    });
   });
 
   it("passes the GOING status filter to the RSVP query", async () => {

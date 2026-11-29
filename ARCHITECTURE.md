@@ -251,6 +251,10 @@ metadata use the plain-text conversion. Images and embedded content are excluded
   explicitly; background work does not depend on request cookies. Default copy
   is localized before existing administrator overrides are applied. Host-written
   content and administrator overrides remain verbatim.
+- Message Guests resolves its audience in `app/actions/event/blasts.ts` before delivery.
+  Each localized email batch carries up to 49 guests in Bcc and the sender in To.
+  The action logs provider-accepted guests per batch. A single-use Redis record binds
+  the remaining retryable audience to the sending host and event for 15 minutes.
 - `lib/sms.ts` owns Twilio delivery. The webhook boundary is
   `app/api/webhooks/twilio/route.ts`.
 - `worker/worker.ts` is a separately deployed optional Cloudflare worker; keep

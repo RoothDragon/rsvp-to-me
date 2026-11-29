@@ -155,6 +155,7 @@
         "inProgress": "Este envío ya está en curso."
       },
       "EventActions": {
+        "messageRetryInvalid": "Este reintento ha caducado o ya se ha utilizado.",
         "unauthorized": "Sin autorización",
         "forbidden": "Acceso denegado",
         "eventNotFound": "No se ha encontrado el evento",
@@ -691,6 +692,9 @@
         "settings": "Configuración",
         "preview": "Vista previa",
         "failedSendMessageTryAgain": "No se ha podido enviar el mensaje. Inténtalo de nuevo.",
+        "emailPartial": "Enviados: {sent}. Disponibles para reintentar: {retryable}. Entrega sin confirmar: {unknown}.",
+        "retryUnsentEmail": "Reintentar los correos no enviados",
+        "emailRetryUnavailable": "No se pudo confirmar el reintento. Consulta el registro de actividad antes de enviar un mensaje nuevo.",
         "inviteGuests": "Invitar a personas",
         "privateEventGuestsMustInvitedDirectly": "Este es un evento privado. Hay que invitar a las personas directamente por correo electrónico o SMS.",
         "changeDisplayOptions": "Cambiar en Opciones de visualización →",

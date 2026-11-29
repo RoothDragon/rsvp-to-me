@@ -67,6 +67,18 @@ export async function redisGet(key: string): Promise<string | null> {
   }
 }
 
+/** Read and remove a value atomically when a one-time workflow claims it. */
+export async function redisGetDel(key: string): Promise<string | null> {
+  const client = await getRedisClient();
+  if (!client) return null;
+  try {
+    return await client.getDel(key);
+  } catch (err) {
+    console.error("[redis] Error getting and deleting key:", err);
+    return null;
+  }
+}
+
 export async function redisSet(key: string, value: string, ttlSeconds?: number): Promise<boolean> {
   const client = await getRedisClient();
   if (!client) return false;

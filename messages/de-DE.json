@@ -155,6 +155,7 @@
         "inProgress": "Diese Übermittlung wird bereits verarbeitet."
       },
       "EventActions": {
+        "messageRetryInvalid": "Dieser Wiederholungsversuch ist abgelaufen oder wurde bereits verwendet.",
         "unauthorized": "Nicht autorisiert",
         "forbidden": "Zugriff verweigert",
         "eventNotFound": "Veranstaltung nicht gefunden",
@@ -691,6 +692,9 @@
         "settings": "Einstellungen",
         "preview": "Vorschau",
         "failedSendMessageTryAgain": "Nachricht konnte nicht gesendet werden. Versuche es erneut.",
+        "emailPartial": "Gesendet: {sent}. Für einen erneuten Versuch verfügbar: {retryable}. Zustellung unbestätigt: {unknown}.",
+        "retryUnsentEmail": "Nicht gesendete E-Mails erneut versuchen",
+        "emailRetryUnavailable": "Der erneute Versuch konnte nicht bestätigt werden. Prüfe das Aktivitätsprotokoll, bevor du eine neue Nachricht sendest.",
         "inviteGuests": "Gäste einladen",
         "privateEventGuestsMustInvitedDirectly": "Dies ist eine private Veranstaltung. Gäste müssen direkt per E-Mail oder SMS eingeladen werden.",
         "changeDisplayOptions": "Unter Anzeigeoptionen ändern →",
